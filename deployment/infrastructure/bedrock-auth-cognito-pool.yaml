@@ -19,7 +19,7 @@ Parameters:
   CognitoUserPoolClientId:
     Type: String
     Description: Cognito User Pool App Client ID
-    AllowedPattern: '^[a-z0-9]{26}$'
+    AllowedPattern: '^[a-z0-9]{1,128}$'
     ConstraintDescription: Must be a valid Cognito User Pool Client ID
 
   CognitoUserPoolDomain:
@@ -125,6 +125,11 @@ Resources:
               - 'bedrock-runtime:Converse'
             Resource:
               - !Sub 'arn:${AWS::Partition}:bedrock:::foundation-model/*'
+          - Sid: AllowBedrockBearerToken
+            Effect: Allow
+            Action:
+              - 'bedrock:CallWithBearerToken'
+            Resource: '*'
           - Sid: AllowBedrockListRegional
             Effect: Allow
             Action:
@@ -158,6 +163,15 @@ Resources:
                   'cloudwatch:namespace':
                     - 'ClaudeCode/Bedrock/Usage'
                     - 'AWS/Bedrock'
+            - !Ref 'AWS::NoValue'
+          - !If
+            - MonitoringEnabled
+            - Sid: AllowDescribeMonitoringStack
+              Effect: Allow
+              Action:
+                - 'cloudformation:DescribeStacks'
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/claude-code-monitoring*'
             - !Ref 'AWS::NoValue'
 
   # ===============================================
